@@ -15,7 +15,7 @@ export function toCsv(columns: string[], rows: Record<string, string>[]): string
   return [header, ...body].join('\r\n')
 }
 
-import { isDesktopShell, saveCsvFile } from './desktop'
+import { isDesktopShell, saveBinaryFile, saveCsvFile } from './desktop'
 
 /**
  * Trigger a browser download of `text` as a file. No-op without a DOM.
@@ -33,6 +33,26 @@ export async function downloadText(
 
   if (typeof document === 'undefined') return false
   const url = URL.createObjectURL(new Blob([text], { type }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+  return true
+}
+
+/**
+ * Save a binary download (e.g. an .xlsx). Uses the native save dialog in the
+ * desktop shell, else a normal browser download. Returns false if cancelled.
+ */
+export async function downloadBlob(filename: string, blob: Blob): Promise<boolean> {
+  if (isDesktopShell()) {
+    return await saveBinaryFile(filename, blob)
+  }
+  if (typeof document === 'undefined') return false
+  const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
   a.download = filename

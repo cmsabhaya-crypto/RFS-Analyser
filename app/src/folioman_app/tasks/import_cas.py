@@ -26,7 +26,15 @@ from folioman_core.models.investor import normalize_folio_number
 from folioman_core.parser import _HISTORY_TOLERANCE, scheme_history_gap
 
 from folioman_app.mappers import to_core_transaction
-from folioman_app.models import Folio, Holding, ImportJob, PartialBlock, Security, Transaction
+from folioman_app.models import (
+    Folio,
+    Holding,
+    ImportJob,
+    PartialBlock,
+    SchemeAdvisor,
+    Security,
+    Transaction,
+)
 from folioman_app.models.jobs import ImportKind
 from folioman_app.services.imports import register_processor
 from folioman_app.tasks._upsert import upsert_folio, upsert_security
@@ -235,6 +243,27 @@ def _snapshot_incomplete_block(
     return True
 
 
+def _record_scheme_advisor(investor, security, folio, block, statement) -> None:
+    """Remember the distributor code printed against this scheme (latest statement
+    wins; an older statement never overwrites a newer one). Informational only."""
+    as_of = statement.statement_to
+    existing = SchemeAdvisor.objects.filter(folio=folio, security=security).first()
+    if existing is None:
+        SchemeAdvisor.objects.create(
+            investor=investor,
+            folio=folio,
+            security=security,
+            advisor=block.advisor,
+            as_of_date=as_of,
+        )
+        return
+    newer = existing.as_of_date is None or (as_of is not None and as_of >= existing.as_of_date)
+    if newer and (block.advisor or not existing.advisor):
+        existing.advisor = block.advisor
+        existing.as_of_date = as_of
+        existing.save(update_fields=["advisor", "as_of_date", "updated_at"])
+
+
 def persist_mf_statement(investor, statement: MfCasStatement, *, source_ref: str = "") -> dict:
     """Persist a parsed MF CAS statement under ``investor`` (atomic). Returns a summary.
 
@@ -272,6 +301,7 @@ def persist_mf_statement(investor, statement: MfCasStatement, *, source_ref: str
                 with db_transaction.atomic():
                     security = upsert_security(block.security)
                     folio = upsert_folio(investor, block.folio)
+                    _record_scheme_advisor(investor, security, folio, block, statement)
                     # A scheme is ledgerable only if it chains gap-free onto the
                     # existing ledger: its opening balance must equal what we already
                     # hold for this (security, folio) as of the statement's start (0

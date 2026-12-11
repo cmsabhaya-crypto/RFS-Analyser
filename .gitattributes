@@ -2,3 +2,6 @@
 # containers (exec: no such file or directory). See server/docker-entrypoint.sh.
 *.sh text eol=lf
 docker-entrypoint.sh text eol=lf
+
+# Windows launchers must keep CRLF endings.
+*.bat text eol=crlf

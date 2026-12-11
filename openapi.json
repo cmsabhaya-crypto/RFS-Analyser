@@ -3816,6 +3816,49 @@
         ]
       }
     },
+    "/api/families/{family_id}/exports/review.xlsx": {
+      "get": {
+        "description": "Distributor \"Review Excel\" for the whole family: one row per member and fund,\nplus per-member and family totals.",
+        "operationId": "folioman_app_api_families_family_review_export",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "family_id",
+            "required": true,
+            "schema": {
+              "title": "Family Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Family Review Export",
+        "tags": [
+          "families"
+        ]
+      }
+    },
     "/api/families/{family_id}/valuation-status": {
       "get": {
         "description": "Combined readiness \u2014 ready only when every member's day-wise valuation is.",
@@ -4359,6 +4402,49 @@
           }
         },
         "summary": "Export Holdings",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/investors/{investor_id}/exports/review.xlsx": {
+      "get": {
+        "description": "Distributor \"Review Excel\": fund-wise holdings with AMC, category, plan, ARN,\ninvested, value, gain and XIRR, plus summary and allocation sheets.",
+        "operationId": "folioman_app_api_exports_export_review",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investor_id",
+            "required": true,
+            "schema": {
+              "title": "Investor Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Export Review",
         "tags": [
           "exports"
         ]

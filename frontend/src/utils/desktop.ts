@@ -11,6 +11,7 @@ interface PyWebviewApi {
   pick_tradebook_file?: () => Promise<{ name: string; data: string } | null>
   pick_tradebook_files?: () => Promise<{ name: string; data: string }[] | null>
   save_csv_file: (filename: string, content: string) => Promise<boolean>
+  save_excel_file?: (filename: string, dataB64: string) => Promise<boolean>
 }
 
 interface PyWebview {
@@ -82,4 +83,17 @@ export async function saveCsvFile(filename: string, content: string): Promise<bo
   const api = bridge()?.api
   if (!api?.save_csv_file) return false
   return await api.save_csv_file(filename, content)
+}
+
+/** Open the native save dialog and write binary `data` (e.g. an .xlsx) to
+ * `filename`. Returns true if saved, false if cancelled / unsupported. */
+export async function saveBinaryFile(filename: string, data: Blob): Promise<boolean> {
+  const api = bridge()?.api
+  if (!api?.save_excel_file) return false
+  const bytes = new Uint8Array(await data.arrayBuffer())
+  let binary = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  }
+  return await api.save_excel_file(filename, btoa(binary))
 }

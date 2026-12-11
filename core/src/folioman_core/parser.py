@@ -414,6 +414,7 @@ def map_cas_data(cas: CASData) -> MfCasStatement:
                     closing_value=val_value,
                     closing_cost=val_cost,
                     closing_value_date=val_date,
+                    advisor=(getattr(scheme, "advisor", None) or "").strip()[:64],
                 )
             except CASParseError:
                 raise  # already a clean, intentional CAS error (e.g. unsupported txn)

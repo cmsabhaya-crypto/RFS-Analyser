@@ -8,6 +8,8 @@ tax professional, not a filed return, and every response carries that framing
 
 from __future__ import annotations
 
+from datetime import date
+
 from django.http import HttpResponse
 from ninja import Router
 from ninja.errors import HttpError
@@ -19,9 +21,19 @@ from folioman_app.api.schemas import (
     Schedule112AResponse,
 )
 from folioman_app.services.exports import build_holdings_csv, build_transactions_csv
+from folioman_app.services.review_export import build_review_workbook, review_filename
 from folioman_app.services.tax_export import build_capital_gains, build_schedule_112a
 
 router = Router(tags=["exports"])
+
+
+XLSX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+def xlsx_response(content: bytes, filename: str) -> HttpResponse:
+    response = HttpResponse(content, content_type=XLSX_CONTENT_TYPE)
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
 
 
 def _csv_response(text: str, filename: str) -> HttpResponse:
@@ -42,6 +54,16 @@ def export_transactions(request, investor_id: int):
     """Full transaction ledger as a CSV in the import format (round-trippable)."""
     investor = get_owned_investor(request, investor_id)
     return _csv_response(build_transactions_csv(investor), f"transactions_{investor_id}.csv")
+
+
+@router.get("/{investor_id}/exports/review.xlsx")
+def export_review(request, investor_id: int, as_of: date | None = None):
+    """Distributor "Review Excel": fund-wise holdings with AMC, category, plan, ARN,
+    invested, value, gain and XIRR, plus summary and allocation sheets."""
+    investor = get_owned_investor(request, investor_id)
+    when = as_of or date.today()
+    content = build_review_workbook([investor], investor.name, when)
+    return xlsx_response(content, review_filename(investor.name, when))
 
 
 @router.post("/{investor_id}/exports/schedule-112a", response=Schedule112AResponse)

@@ -307,6 +307,31 @@ class Holding(TimeStampedModel):
         return f"{self.units} units @ {self.as_of_date}"
 
 
+class SchemeAdvisor(TimeStampedModel):
+    """The distributor code (ARN / "DIRECT" / RIA code) a CAS prints against one
+    scheme in one folio. Informational only — never feeds cost basis, valuation or
+    tax — it lets a distributor's review export show which holdings sit under their
+    own ARN. One row per (folio, security); the most recent statement wins."""
+
+    investor = models.ForeignKey(Investor, on_delete=models.CASCADE, related_name="scheme_advisors")
+    folio = models.ForeignKey(Folio, on_delete=models.CASCADE, related_name="scheme_advisors")
+    security = models.ForeignKey(Security, on_delete=models.CASCADE, related_name="scheme_advisors")
+    advisor = models.CharField(max_length=64, blank=True, default="")
+    as_of_date = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["investor", "folio", "security"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["folio", "security"],
+                name="uniq_scheme_advisor_folio_security",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.advisor or '-'} ({self.folio_id}/{self.security_id})"
+
+
 class PartialBlock(TimeStampedModel):
     """A partial-history scheme block: an import whose opening balance didn't chain
     onto the ledger, so its rows were kept ``cost_basis_complete=False`` and its close

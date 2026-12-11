@@ -124,3 +124,28 @@ class WebviewApi:
         except OSError:
             logger.exception("desktop: could not save file %s", path)
             return False
+
+    def save_excel_file(self, default_filename: str, data_b64: str) -> bool:
+        """Open a native save-dialog for an Excel workbook and write the base64
+        ``data_b64`` bytes to it. Returns True if saved, False if cancelled/failed."""
+        import webview
+
+        open_dialog = getattr(webview, "FileDialog", None)
+        save_dialog = open_dialog.SAVE if open_dialog is not None else webview.SAVE_DIALOG
+
+        window = self._window or webview.active_window()
+        selection = window.create_file_dialog(
+            save_dialog,
+            save_filename=default_filename,
+            file_types=("Excel workbook (*.xlsx)", "All files (*.*)"),
+        )
+        if not selection:  # cancelled
+            return False
+
+        path = Path(selection) if isinstance(selection, str) else Path(selection[0])
+        try:
+            path.write_bytes(base64.b64decode(data_b64))
+            return True
+        except (OSError, ValueError):
+            logger.exception("desktop: could not save file %s", path)
+            return False

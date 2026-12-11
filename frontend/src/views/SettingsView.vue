@@ -7,7 +7,7 @@ import { api, type Schemas } from '@/api/client'
 import { useUiStore, type ThemePreference } from '@/stores/ui'
 import { useAuthStore } from '@/stores/auth'
 import { useRosterStore } from '@/stores/roster'
-import { downloadText } from '@/utils/csv'
+import { downloadBlob, downloadText } from '@/utils/csv'
 import { formatDate } from '@/utils/format'
 import { importSummary } from '@/utils/jobs'
 import JobStatusBadge from '@/components/JobStatusBadge.vue'
@@ -106,7 +106,55 @@ const investorName = computed(() =>
   investorId.value != null ? (roster.investorName(investorId.value) ?? 'this investor') : null,
 )
 
-const exporting = ref<'holdings' | 'transactions' | null>(null)
+const exporting = ref<'holdings' | 'transactions' | 'review' | null>(null)
+
+// The Review Excel works for one investor or a whole family (whichever is picked).
+const familyId = computed(() => ui.selectedFamilyId)
+const reviewScopeName = computed(() => {
+  if (investorName.value) return investorName.value
+  if (familyId.value != null) return roster.familyName(familyId.value) ?? 'this family'
+  return null
+})
+
+/** File name from the server's Content-Disposition, else a sensible default. */
+function filenameFrom(res: Response, fallback: string): string {
+  const header = res.headers.get('Content-Disposition') ?? ''
+  const match = /filename="([^"]+)"/.exec(header)
+  return match?.[1] ?? fallback
+}
+
+async function exportReview(): Promise<void> {
+  const invId = investorId.value
+  const famId = familyId.value
+  if (invId == null && famId == null) return
+  exporting.value = 'review'
+  try {
+    const res =
+      invId != null
+        ? await api.GET('/api/investors/{investor_id}/exports/review.xlsx', {
+            params: { path: { investor_id: invId } },
+            parseAs: 'blob',
+          })
+        : await api.GET('/api/families/{family_id}/exports/review.xlsx', {
+            params: { path: { family_id: famId as number } },
+            parseAs: 'blob',
+          })
+    if (res.data instanceof Blob) {
+      const saved = await downloadBlob(
+        filenameFrom(res.response, 'portfolio_review.xlsx'),
+        res.data,
+      )
+      if (saved !== false) ui.notify({ severity: 'success', summary: 'Review Excel exported' })
+    } else
+      ui.notify({
+        severity: 'error',
+        summary: 'Export failed',
+        detail: 'Could not build the Review Excel.',
+      })
+  } finally {
+    exporting.value = null
+  }
+}
 
 async function exportHoldings(): Promise<void> {
   const id = investorId.value
@@ -274,9 +322,25 @@ async function exportTransactions(): Promise<void> {
             Download <strong>{{ investorName }}</strong>'s data as CSV. (Capital-gains &amp;
             Schedule 112A exports live on the Capital Gains screen.)
           </p>
-          <p v-else class="hint">Pick an investor from the switcher to export their data.</p>
+          <p v-else-if="reviewScopeName">
+            Download the <strong>Review Excel</strong> for <strong>{{ reviewScopeName }}</strong>.
+            (Pick a single investor for the CSV exports.)
+          </p>
+          <p v-else class="hint">
+            Pick an investor or family from the switcher to export their data.
+          </p>
         </div>
         <div class="actions">
+          <Button
+            label="Review Excel"
+            icon="pi pi-file-excel"
+            severity="secondary"
+            outlined
+            size="small"
+            :disabled="investorId == null && familyId == null"
+            :loading="exporting === 'review'"
+            @click="exportReview"
+          />
           <Button
             label="Holdings"
             icon="pi pi-file"
