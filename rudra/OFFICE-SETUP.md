@@ -70,7 +70,7 @@ The workbook has four sheets:
 
 | Sheet | What's in it |
 |---|---|
-| Summary | Invested, value, gain, absolute return and XIRR for each member and the family total. Also the asset mix, and how much sits under ARN-144944 compared with other ARNs |
+| Summary | Invested, value, gain, absolute return and XIRR for each member and the family total. Also the asset mix, and how much sits under our ARNs (ARN-144944 and ARN-99218) compared with other ARNs |
 | Holdings | One row per member and fund: AMC, asset class, category, Direct/Regular plan, folio, **ARN on the CAS**, units, NAV, invested, value, gain, return, XIRR, % of portfolio and a "Data check" column |
 | Allocation | Value by asset class, by category and by AMC |
 | Notes | How each number is calculated |
@@ -108,8 +108,9 @@ together and keep the backup private.
 
 ## 7. Settings
 
-The ARN that counts as "ours" defaults to `ARN-144944`. To change it, set the
-Windows environment variable `FOLIOMAN_DISTRIBUTOR_ARN`. Set
+Both of our ARNs, `ARN-144944` and `ARN-99218`, count as "ours" by default. To
+change this, set the Windows environment variable `FOLIOMAN_DISTRIBUTOR_ARN` to a
+comma-separated list. Set
 `FOLIOMAN_DISTRIBUTOR_NAME` to change the firm name shown in the Excel header.
 
 ## 8. Licence note

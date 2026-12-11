@@ -139,7 +139,7 @@ def test_investor_review_xlsx(client, make_investor):
     assert sbi["Category (from name)"] == "Small Cap"
     assert sbi["Plan"] == "Regular"
     assert sbi["ARN(s) on CAS"] == "ARN-99218"
-    assert sbi["Our ARN?"] == "No"
+    assert sbi["Our ARN?"] == "Yes"  # ARN-99218 is also ours (default setting)
     assert sbi["Gain / loss"] == pytest.approx(-2000)
 
     summary = _rows(wb["Summary"], 6)
@@ -206,3 +206,14 @@ def test_review_filename_is_safe():
         review_filename("Shah / Family", dt.date(2026, 12, 8))
         == "Shah_Family_Review_08-12-2026.xlsx"
     )
+
+
+def test_other_arn_is_not_ours(client, make_investor, settings):
+    settings.DISTRIBUTOR_ARN = "ARN-144944"
+    inv = make_investor()
+    persist_mf_statement(inv, _statement(advisor_b="ARN-55555"))
+    _price(_ISIN_A, "80")
+    _price(_ISIN_B, "90")
+    resp = client.get(f"/api/investors/{inv.id}/exports/review.xlsx?as_of=2025-12-02")
+    rows = {r["Fund"]: r for r in _rows(load_workbook(io.BytesIO(resp.content))["Holdings"], 6)}
+    assert rows["SBI Small Cap Fund - Regular Plan Growth"]["Our ARN?"] == "No"

@@ -154,6 +154,16 @@ def _norm_arn(code: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", (code or "").upper())
 
 
+def own_arns() -> list[str]:
+    """The distributor's own ARNs (``DISTRIBUTOR_ARN`` is comma-separated)."""
+    raw = getattr(settings, "DISTRIBUTOR_ARN", "") or ""
+    return [a.strip() for a in raw.split(",") if a.strip()]
+
+
+def _own_arn_label() -> str:
+    return " / ".join(own_arns()) or "our ARN"
+
+
 # --- data gathering -------------------------------------------------------------
 
 
@@ -198,7 +208,7 @@ def _snapshot_only_ids(investor: Investor) -> set[int]:
 
 def build_review_rows(investors: list[Investor], as_of: date) -> list[dict]:
     """One row per (investor, held fund), using the dashboard's valuation."""
-    own_arn = _norm_arn(getattr(settings, "DISTRIBUTOR_ARN", ""))
+    own = {_norm_arn(a) for a in own_arns()}
     rows: list[dict] = []
     for investor in investors:
         valuation, meta = _value_investors([investor], as_of)
@@ -234,7 +244,7 @@ def build_review_rows(investors: list[Investor], as_of: date) -> list[dict]:
                     "arns": ", ".join(arns),
                     "ours": (
                         "Yes"
-                        if own_arn and any(_norm_arn(a) == own_arn for a in arns)
+                        if own and any(_norm_arn(a) in own for a in arns)
                         else ("No" if arns else "Unknown")
                     ),
                     "units": h.get("units"),
@@ -272,7 +282,7 @@ def _f(value):
 
 def _title(ws, title: str, subtitle: str, as_of: date, navs_as_of: date | None) -> int:
     name = getattr(settings, "DISTRIBUTOR_NAME", "")
-    arn = getattr(settings, "DISTRIBUTOR_ARN", "")
+    arn = _own_arn_label()
     ws["A1"] = title
     ws["A1"].font = Font(bold=True, size=14, color=_NAVY)
     ws["A2"] = subtitle
@@ -399,8 +409,7 @@ def _write_summary(ws, investors, rows, as_of, start) -> int:
 
     # ARN check
     r += 1
-    arn = getattr(settings, "DISTRIBUTOR_ARN", "")
-    _header(ws, r, [f"Under {arn or 'our ARN'}?", "Funds", "Value", "% of total"])
+    _header(ws, r, [f"Under our ARN ({_own_arn_label()})?", "Funds", "Value", "% of total"])
     r += 1
     for label in ("Yes", "No", "Unknown"):
         subset = [x for x in rows if x["ours"] == label]

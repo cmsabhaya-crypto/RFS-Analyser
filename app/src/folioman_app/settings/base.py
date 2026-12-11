@@ -76,9 +76,9 @@ MANUAL_TRANSACTIONS_ENABLED = env.bool("FOLIOMAN_MANUAL_TXNS", False)
 # JWT demo can still issue read tokens.
 DEMO_MODE = env.bool("FOLIOMAN_DEMO", False)
 
-# Distributor identity for the "Review Excel" export: which ARN counts as "ours"
-# when flagging holdings, and the name printed in the workbook header.
-DISTRIBUTOR_ARN = env.str("FOLIOMAN_DISTRIBUTOR_ARN", "ARN-144944")
+# Distributor identity for the "Review Excel" export: which ARNs count as "ours"
+# when flagging holdings (comma-separated), and the name in the workbook header.
+DISTRIBUTOR_ARN = env.str("FOLIOMAN_DISTRIBUTOR_ARN", "ARN-144944,ARN-99218")
 DISTRIBUTOR_NAME = env.str("FOLIOMAN_DISTRIBUTOR_NAME", "Rudra Finserve")
 
 # Day-wise valuation scheduler. Off by default (base/server) — the server runs one
