@@ -26,6 +26,8 @@ dependencies = [
     # 12-factor config: typed env reads + DATABASE_URL parsing (env.dj_db_url).
     # The [django] extra pulls dj-database-url. Pure Python, Nuitka-safe.
     "environs[django]>=15.0.1",
+    # Writes the distributor "Review Excel" export (.xlsx). Pure Python, Nuitka-safe.
+    "openpyxl>=3.1.5",
 ]
 
 # Server-mode-only runtime deps. The desktop Nuitka build excludes these:

@@ -80,6 +80,10 @@ class MfCasSchemeBlock(DomainModel):
     closing_value: OptionalDecimalField = None
     closing_cost: OptionalDecimalField = None
     closing_value_date: date | None = None
+    # Distributor code the RTA prints against the scheme ("ARN-144944", "DIRECT",
+    # "INA…" for an RIA, or blank). Informational only — never used in any
+    # computation — so a distributor can see which schemes sit under their ARN.
+    advisor: str = Field(default="", max_length=64)
 
 
 class MfCasStatement(DomainModel):

@@ -95,3 +95,21 @@ def test_pick_tradebook_files_empty_on_cancel():
     api = WebviewApi()
     api.bind_window(_FakeWindow(None))
     assert api.pick_tradebook_files() == []
+
+
+def test_save_excel_file_writes_decoded_bytes(tmp_path):
+    target = tmp_path / "review.xlsx"
+    window = _FakeWindow(str(target))
+    api = WebviewApi()
+    api.bind_window(window)
+
+    assert api.save_excel_file("review.xlsx", base64.b64encode(b"PK\x03\x04xl").decode()) is True
+    assert target.read_bytes() == b"PK\x03\x04xl"
+    assert window.calls[0]["save_filename"] == "review.xlsx"
+    assert "xlsx" in window.calls[0]["file_types"][0]
+
+
+def test_save_excel_file_false_on_cancel():
+    api = WebviewApi()
+    api.bind_window(_FakeWindow(None))
+    assert api.save_excel_file("review.xlsx", "") is False

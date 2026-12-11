@@ -15,6 +15,7 @@ from folioman_app.models.ledger import (
     Investor,
     InvestorValue,
     PartialBlock,
+    SchemeAdvisor,
     Transaction,
     ValuationStatus,
 )
@@ -42,6 +43,7 @@ __all__ = [
     "License",
     "NAVHistory",
     "PartialBlock",
+    "SchemeAdvisor",
     "Security",
     "SecurityIntegrityStatus",
     "Transaction",

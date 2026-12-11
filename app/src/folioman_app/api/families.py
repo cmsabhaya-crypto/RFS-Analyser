@@ -16,6 +16,7 @@ from django.db.models import Count
 from ninja import Query, Router, Status
 
 from folioman_app.api.auth import families_for, get_owned_family
+from folioman_app.api.exports import xlsx_response
 from folioman_app.api.schemas import (
     FamilyAggregateOut,
     FamilyDetailOut,
@@ -26,6 +27,7 @@ from folioman_app.api.schemas import (
     ValueSeriesOut,
 )
 from folioman_app.models import Family
+from folioman_app.services.review_export import build_review_workbook, review_filename
 from folioman_app.services.valuation import (
     build_family_aggregate,
     build_family_valuation_status,
@@ -83,6 +85,17 @@ def delete_family(request, family_id: int):
 def family_aggregate(request, family_id: int, as_of: date | None = None):
     family = get_owned_family(request, family_id)
     return build_family_aggregate(family, as_of or date.today())
+
+
+@router.get("/{family_id}/exports/review.xlsx")
+def family_review_export(request, family_id: int, as_of: date | None = None):
+    """Distributor "Review Excel" for the whole family: one row per member and fund,
+    plus per-member and family totals."""
+    family = get_owned_family(request, family_id)
+    when = as_of or date.today()
+    investors = list(family.investors.order_by("name"))
+    content = build_review_workbook(investors, f"{family.name} family", when)
+    return xlsx_response(content, review_filename(family.name, when))
 
 
 @router.get("/{family_id}/value-series", response=ValueSeriesOut)

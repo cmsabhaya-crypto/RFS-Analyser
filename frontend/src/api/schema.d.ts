@@ -98,6 +98,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/families/{family_id}/exports/review.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Family Review Export
+         * @description Distributor "Review Excel" for the whole family: one row per member and fund,
+         *     plus per-member and family totals.
+         */
+        get: operations["folioman_app_api_families_family_review_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/families/{family_id}/valuation-status": {
         parameters: {
             query?: never;
@@ -298,6 +319,27 @@ export interface paths {
          * @description Current holdings + valuation as a downloadable CSV.
          */
         get: operations["folioman_app_api_exports_export_holdings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/investors/{investor_id}/exports/review.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Review
+         * @description Distributor "Review Excel": fund-wise holdings with AMC, category, plan, ARN,
+         *     invested, value, gain and XIRR, plus summary and allocation sheets.
+         */
+        get: operations["folioman_app_api_exports_export_review"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2693,6 +2735,28 @@ export interface operations {
             };
         };
     };
+    folioman_app_api_families_family_review_export: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                family_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     folioman_app_api_families_family_valuation_status: {
         parameters: {
             query?: never;
@@ -3010,6 +3074,28 @@ export interface operations {
     folioman_app_api_exports_export_holdings: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                investor_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    folioman_app_api_exports_export_review: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+            };
             header?: never;
             path: {
                 investor_id: number;

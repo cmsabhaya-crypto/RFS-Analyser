@@ -4,6 +4,8 @@
 
 # Folioman
 
+> **Rudra Finserve team:** start with [rudra/OFFICE-SETUP.md](rudra/OFFICE-SETUP.md). It covers the office-PC install, the CAS workflow and the Review Excel export.
+
 [![CI](https://github.com/codereverser/folioman/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/codereverser/folioman/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/github/codereverser/folioman/graph/badge.svg?token=Y9XP97J3G2)](https://codecov.io/github/codereverser/folioman)
 [![License: AGPL-3.0](https://img.shields.io/github/license/codereverser/folioman)](LICENSE)
